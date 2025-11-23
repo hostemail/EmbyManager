@@ -1,0 +1,19 @@
+server:
+  port: 8080
+  debug: false
+
+emby:
+  server_url: "http://10.10.10.5:8096"
+  api_key: ""
+  template_user_id: "e7e7bfd0fdf54dee94356b6bc7323a25"  # 用于复制权限的模板用户ID
+  server_name: "新时代雷锋精品影院"
+  line1_url: "https://emby.alishare.cf"
+  line2_url: "https://emby.snowai.cf"
+
+database:
+  path: "./data/users.db"
+
+security:
+  default_expiry_days: 30
+  admin_approval_required: true
+  registration_enabled: true  # 是否开放注册，true为开放，false为关闭

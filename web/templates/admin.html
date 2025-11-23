@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - Emby用户管理系统</title>
+    <style>
+        /* 表格列宽重新分配 - 优化PC端布局 */
+        th:nth-child(1), td:nth-child(1) {
+            width: 5%;
+            min-width: 50px;
+        }
+        
+        th:nth-child(2), td:nth-child(2) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        th:nth-child(3), td:nth-child(3) {
+            width: 18%;
+            min-width: 150px;
+        }
+        
+        th:nth-child(4), td:nth-child(4) {
+            width: 10%;
+            min-width: 90px;
+        }
+        
+        th:nth-child(5), td:nth-child(5) {
+            width: 18%;
+            min-width: 160px;
+        }
+        
+        th:nth-child(6), td:nth-child(6) {
+            width: 18%;
+            min-width: 160px;
+        }
+        
+        th:nth-child(7), td:nth-child(7) {
+            width: 19%; /* 减少操作列宽度，更紧凑 */
+            min-width: 200px;
+        }
+        
+        /* 优化操作按钮布局 - PC端 */
+        .action-buttons {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.3rem;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 0.2rem 0;
+        }
+        
+        .action-main-buttons {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.3rem;
+        }
+        
+        .action-log-button {
+            display: flex;
+            align-items: center;
+        }
+        
+        /* PC端按钮样式优化 - 移除所有margin */
+        .btn {
+            padding: 0.5rem 0.8rem; /* 统一高度为0.5rem，增加宽度为0.8rem */
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px; /* 统一字体大小为13px */
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            margin: 0 !important;
+            flex-shrink: 0;
+            height: 36px; /* 统一高度为36px */
+            line-height: 1; /* 确保文字垂直居中 */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 通知公告样式优化 */
+        .announcement-item {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            padding: 1.25rem;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+        
+        .announcement-item:hover {
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        
+        .announcement-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+        
+        .announcement-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+        
+        .announcement-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #6c757d;
+            padding-top: 0.75rem;
+            border-top: 1px solid #f1f3f4;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .announcement-meta-left {
+            flex: 1;
+        }
+        
+        .announcement-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        
+        
+        /* 移动端头部布局优化 */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .user-info-top {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .user-info-bottom {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 0.5rem;
+            }
+            
+            .announcement-btn {
+                margin-right: 0 !important;
+            }
+            
+            .registration-toggle {
+                margin-right: 0;
+            }
+            
+            /* 移动端模态框优化 */
+            .modal-content {
+                width: 95%;
+                max-width: none;
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .modal-wide {
+                width: 95%;
+                max-width: none;
+            }
+            
+            /* 表格相关优化 */
+            th:nth-child(5), td:nth-child(5) {
+                width: 16%;
+                min-width: 140px;
+            }
+            
+            th:nth-child(6), td:nth-child(6) {
+                width: 16%;
+                min-width: 140px;
+            }            
+            
+            th:nth-child(7), td:nth-child(7) {
+                width: 32%;
+                min-width: 220px;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 0.2rem;
+                justify-content: flex-start;
+                align-items: center;
+            }
+            
+            .action-main-buttons {
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 0.2rem;
+                margin-bottom: 0;
+                margin-right: 0;
+            }
+            
+            .action-log-button {
+                align-self: flex-start;
+                flex-shrink: 0;
+            }
+            
+            .btn {
+                padding: 0.35rem 0.6rem;
+                font-size: 11px;
+                margin: 0 !important; /* 强制移除所有margin */
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            
+            /* 移动端公告样式优化 */
+            .announcement-item {
+                padding: 1rem;
+            }
+            
+            .announcement-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .announcement-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 0.75rem 1rem;
+            }
+            
+            .user-info-top, .user-info-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .user-info-top > span {
+                font-size: 14px;
+            }
+            
+            .modal-content {
+                padding: 1.25rem;
+                margin: 0.5rem;
+            }
+            
+            th:nth-child(7), td:nth-child(7) {
+                width: 45%;
+                min-width: 220px;
+            }
+            
+            .action-buttons {
+                gap: 0.15rem;
+                flex-direction: row; /* 保持水平排列 */
+                flex-wrap: nowrap; /* 禁止换行，使用横向滚动 */                
+            }
+            
+            .action-main-buttons {
+                gap: 0.15rem;
+            }
+            
+            .btn {
+                padding: 0.4rem 0.7rem; /* 统一移动端按钮内边距 */
+                font-size: 12px; /* 统一移动端字体大小为12px */
+                margin: 0 !important;
+                white-space: nowrap;
+                flex-shrink: 0;
+                height: 32px; /* 统一移动端高度为32px */
+                line-height: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            /* 修复移动端表格滚动问题 - 精确控制表格宽度 */
+            .users-table {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                width: 100%;
+            }
+            
+            table {
+                min-width: 680px !important; /* 调整为刚好容纳内容的宽度 */
+                width: auto;
+            }
+            
+            th, td {
+                min-width: auto;
+            }
+            
+            /* 调整各列宽度，减少总宽度 */
+            th:nth-child(1), td:nth-child(1) { min-width: 40px; width: 5%; }
+            th:nth-child(2), td:nth-child(2) { min-width: 80px; width: 12%; }
+            th:nth-child(3), td:nth-child(3) { min-width: 120px; width: 18%; }
+            th:nth-child(4), td:nth-child(4) { min-width: 70px; width: 10%; }
+            th:nth-child(5), td:nth-child(5) { min-width: 140px; width: 16%; }
+            th:nth-child(6), td:nth-child(6) { min-width: 140px; width: 16%; }
+            th:nth-child(7), td:nth-child(7) { min-width: 180px; width: 23%; }
+            
+            /* 移动端公告样式优化 */
+            .announcement-item {
+                padding: 0.875rem;
+            }
+            
+            .announcement-title {
+                font-size: 1rem;
+            }
+            
+            .announcement-content {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* 其他原有CSS样式保持不变 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .logo h1 {
+            color: #333;
+            font-size: 24px;
+            white-space: nowrap;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+        }
+        
+        .user-info-top, .user-info-bottom {
+            display: none;
+        }
+        
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .registration-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+            white-space: nowrap;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #28a745;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        #registrationStatus {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .search-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 0 2rem 1rem 2rem;
+            flex-shrink: 0;
+        }
+        
+        .search-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .search-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+            white-space: nowrap;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-btn {
+            padding: 0.5rem 1.2rem;
+            height: 36px;
+            font-size: 13px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .search-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+        
+        .reset-btn {
+            padding: 0.5rem 1.2rem;
+            height: 36px;
+            font-size: 13px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .reset-btn:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+        
+        .pagination-section {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 1rem 2rem 2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #666;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        
+        .page-size-select {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .pagination-btn {
+            padding: 0.5rem 1rem;
+            height: 36px;
+            font-size: 13px; 
+            border: 1px solid #ddd;
+            background: white;
+            color: #333;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: #667eea;
+        }
+        
+        .pagination-btn:disabled {
+            background: #f8f9fa;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .pagination-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .pagination-pages {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem;
+            flex-shrink: 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        .stats-grid {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .stat-card-horizontal {
+            background: white;
+            padding: 0.75rem 0.5rem;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .stat-card-horizontal:hover {
+            transform: translateY(-1px);
+        }
+        
+        .stat-number-horizontal {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #667eea;
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label-horizontal {
+            color: #666;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+        
+        .content {
+            margin: 0 2rem;
+            flex: 1;
+            min-height: 0;
+        }
+        
+        .users-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            height: fit-content;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        
+        th, td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 13px;
+        }
+        
+        td {
+            font-size: 13px;
+        }
+        
+        .status-pending { color: #ffc107; }
+        .status-approved { color: #28a745; }
+        .status-rejected { color: #dc3545; }
+        .status-expired { color: #6c757d; }
+        
+        .btn-approve { background: #28a745; color: white; }
+        .btn-reject { background: #dc3545; color: white; }
+        .btn-enable { background: #17a2b8; color: white; }
+        .btn-disable { background: #ffc107; color: white; }
+        .btn-delete { background: #6c757d; color: white; }
+        .btn-log { background: #6f42c1; color: white; }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-wide {
+            max-width: 800px;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .logs-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            padding: 1rem;
+        }
+        
+        .log-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 13px;
+        }
+        
+        .log-item:last-child {
+            border-bottom: none;
+        }
+        
+        .log-time {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .log-action {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .log-details {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .log-performed-by {
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .action-register { border-left: 3px solid #28a745; }
+        .action-approve { border-left: 3px solid #007bff; }
+        .action-reject { border-left: 3px solid #dc3545; }
+        .action-enable { border-left: 3px solid #17a2b8; }
+        .action-disable { border-left: 3px solid #ffc107; }
+        .action-delete { border-left: 3px solid #6c757d; }
+        .action-change_password { border-left: 3px solid #6f42c1; }
+        .action-expire { border-left: 3px solid #fd7e14; }
+
+        .btn-disabled {
+            opacity: 0.6;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .btn-loading {
+            position: relative;
+            color: transparent !important;
+        }
+        
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            top: 50%;
+            left: 50%;
+            margin-left: -7px;
+            margin-top: -7px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-right-color: transparent;
+            animation: button-spinner 0.8s linear infinite;
+        }
+        
+        @keyframes button-spinner {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .action-btn-loading {
+            position: relative;
+            color: transparent !important;
+            min-width: 60px;
+        }
+        
+        .action-btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            top: 50%;
+            left: 50%;
+            margin-left: -6px;
+            margin-top: -6px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-right-color: transparent;
+            animation: button-spinner 0.8s linear infinite;
+        }
+        
+        .modal-btn:disabled {
+            background: #cccccc !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #666;
+            font-size: 14px;
+            background: white;
+            border-top: 1px solid #eee;
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .table-scroll-hint {
+            display: none;
+            text-align: center;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .loading::after {
+            content: " 加载中...";
+            color: #667eea;
+        }
+
+        /* 响应式样式 */
+        @media (max-width: 768px) {
+            .header { padding: 1rem; }
+            .search-section { margin: 0 1rem 1rem 1rem; padding: 1rem; }
+            .stats { margin: 1.5rem; grid-template-columns: repeat(2, 1fr); }
+            .content { margin: 0 1rem; }
+            .pagination-section { margin: 1rem 1rem 1.5rem 1rem; padding: 1rem; }
+            .stat-card { padding: 1.25rem; }
+            .stat-number { font-size: 1.75rem; }
+            .search-row { flex-direction: column; align-items: stretch; }
+            .search-group { min-width: auto; }
+            .search-btn, .reset-btn { width: 100%; }
+            .table-scroll-hint { display: block; }
+        }
+        
+        @media (max-width: 480px) {
+            .header { padding: 0.75rem 1rem; }
+            .stats { display: none; }
+            .stats-grid { display: grid; }
+            .content { margin: 0 1rem; }
+            .users-table { border-radius: 6px; }
+            th, td { padding: 0.6rem 0.4rem; font-size: 12px; }
+            .modal { padding: 10px; }
+            .modal-content { padding: 1.25rem; border-radius: 6px; }
+            .form-group { margin-bottom: 0.875rem; }
+            .form-group input, .form-group select, .form-group textarea { padding: 0.625rem; font-size: 16px; }
+            .pagination-section { flex-direction: column; align-items: stretch; text-align: center; }
+            .pagination-info { justify-content: center; }
+            .pagination-controls { justify-content: center; }
+            .search-section { padding: 1rem; }
+            .search-row { flex-direction: row; align-items: center; gap: 0.5rem; flex-wrap: nowrap; }
+            .search-group { flex: 1; min-width: 0; margin-bottom: 0; }
+            .search-group label { display: none; }
+            .search-input { padding: 0.5rem; font-size: 14px; }
+            .search-btn, .reset-btn { padding: 0.5rem 1rem; font-size: 12px; width: auto; flex: 0 0 auto; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面内容保持不变 -->
+    <div class="header">
+        <div class="logo">
+            <h1>管理后台</h1>
+        </div>
+        <div class="user-info">
+            <span id="adminUsername">管理员</span>
+           
+            <!-- 原有的注册开关 -->
+            <div class="registration-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="registrationToggle">
+                    <span class="slider"></span>
+                </label>
+                <span id="registrationStatus">注册开放</span>
+            </div>
+             <!-- 新增：通知公告管理按钮 -->
+            <button class="btn btn-log announcement-btn" onclick="openAnnouncementModal()" style="margin-right: 1rem;">通知公告</button>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+        
+        <!-- 移动端专用布局 -->
+        <div class="user-info-top">
+            <span id="adminUsernameMobile">管理员</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+        <div class="user-info-bottom">
+            <button class="btn btn-log" onclick="openAnnouncementModal()">通知公告</button>
+            <div class="registration-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="registrationToggleMobile">
+                    <span class="slider"></span>
+                </label>
+                <span id="registrationStatusMobile">注册开放</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 桌面端统计卡片 -->
+    <div class="stats" id="stats">
+        <!-- 统计信息将通过JavaScript动态加载 -->
+    </div>
+    
+    <!-- 移动端统计卡片 - 默认隐藏 -->
+    <div class="stats-grid" id="statsGrid">
+        <!-- 移动端统计信息将通过JavaScript动态加载 -->
+    </div>
+    
+    <!-- 搜索区域 -->
+    <div class="search-section">
+        <div class="search-row">
+            <div class="search-group">
+                <label for="searchKeyword">关键词搜索</label>
+                <input type="text" id="searchKeyword" class="search-input" placeholder="用户名或邮箱">
+            </div>
+            <div class="search-group">
+                <label for="statusFilter">状态筛选</label>
+                <select id="statusFilter" class="search-input">
+                    <option value="">全部状态</option>
+                    <option value="pending">待审批</option>
+                    <option value="approved">已通过</option>
+                    <option value="rejected">已拒绝</option>
+                    <option value="expired">已过期</option>
+                </select>
+            </div>
+            <button class="search-btn" onclick="searchUsers()">搜索</button>
+            <button class="reset-btn" onclick="resetSearch()">重置</button>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div class="users-table">
+            <div class="table-scroll-hint">
+                ← 左右滑动查看完整表格 →
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户名</th>
+                        <th>邮箱</th>
+                        <th>状态</th>
+                        <th>过期时间</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTable">
+                    <!-- 用户数据将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 分页控件 -->
+    <div class="pagination-section">
+        <div class="pagination-info">
+            <span>每页显示:</span>
+            <select id="pageSize" class="page-size-select" onchange="changePageSize()">
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20" selected>20</option>
+                <option value="30">30</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <span id="totalInfo">共 0 条记录</span>
+        </div>
+        <div class="pagination-controls">
+            <button class="pagination-btn" id="prevPage" onclick="previousPage()" disabled>上一页</button>
+            <div class="pagination-pages" id="paginationPages">
+                <!-- 页码按钮将通过JavaScript动态生成 -->
+            </div>
+            <button class="pagination-btn" id="nextPage" onclick="nextPage()" disabled>下一页</button>
+        </div>
+    </div>
+    
+    <!-- 审批模态框 -->
+    <div class="modal" id="approvalModal">
+        <div class="modal-content">
+            <h3>用户审批</h3>
+            <form id="approvalForm">
+                <input type="hidden" id="approvalUserId">
+                <div class="form-group">
+                    <label>操作</label>
+                    <select id="approvalAction" required>
+                        <option value="approve">通过</option>
+                        <option value="reject">拒绝</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expiryDays">有效期（天）</label>
+                    <input type="number" id="expiryDays" value="30" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="approvalReason">审批意见</label>
+                    <textarea id="approvalReason" rows="3" placeholder="请输入审批意见（可选）"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 1rem;">
+                    <button type="button" class="btn btn-delete" onclick="closeModal('approvalModal')">取消</button>
+                    <button type="submit" class="btn btn-approve">确认</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 启用用户模态框 -->
+    <div class="modal" id="enableUserModal">
+        <div class="modal-content">
+            <h3>启用用户</h3>
+            <form id="enableUserForm">
+                <input type="hidden" id="enableUserId">
+                <div class="form-group">
+                    <label for="enableExpiryDays">有效期（天）</label>
+                    <input type="number" id="enableExpiryDays" value="30" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="enableReason">备注</label>
+                    <textarea id="enableReason" rows="3" placeholder="请输入备注（可选）"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 1rem;">
+                    <button type="button" class="btn btn-delete" onclick="closeModal('enableUserModal')">取消</button>
+                    <button type="submit" class="btn btn-approve">确认启用</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 操作日志模态框 -->
+    <div class="modal" id="userLogsModal">
+        <div class="modal-content modal-wide">
+            <h3>操作日志</h3>
+            <div class="form-group">
+                <div id="logUserInfo" style="padding: 0.75rem; background: #f8f9fa; border-radius: 4px; font-size: 14px;">
+                    <!-- 用户信息将通过JavaScript动态加载 -->
+                </div>
+            </div>
+            <div class="logs-container" id="logsContainer">
+                <!-- 日志内容将通过JavaScript动态加载 -->
+            </div>
+            <div style="text-align: right; margin-top: 1rem;">
+                <button type="button" class="btn btn-delete" onclick="closeModal('userLogsModal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知公告管理模态框 -->
+    <div class="modal" id="announcementModal">
+        <div class="modal-content modal-wide">
+            <h3>通知公告管理</h3>
+            
+            <div style="margin-bottom: 1rem; text-align: right;">
+                <button class="btn btn-approve" onclick="openCreateAnnouncementModal()">新建公告</button>
+            </div>
+            
+            <div class="announcements-list" id="announcementsList" style="max-height: 400px; overflow-y: auto;">
+                <!-- 公告列表将通过JavaScript动态加载 -->
+            </div>
+            
+            <div style="text-align: right; margin-top: 1rem;">
+                <button type="button" class="btn btn-delete" onclick="closeModal('announcementModal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建/编辑公告模态框 -->
+    <div class="modal" id="editAnnouncementModal">
+        <div class="modal-content">
+            <h3 id="editAnnouncementTitle">新建公告</h3>
+            <form id="editAnnouncementForm">
+                <input type="hidden" id="editAnnouncementId">
+                <div class="form-group">
+                    <label for="announcementTitle">标题</label>
+                    <input type="text" id="announcementTitle" required maxlength="200" placeholder="请输入公告标题">
+                </div>
+                <div class="form-group">
+                    <label for="announcementContent">内容</label>
+                    <textarea id="announcementContent" rows="6" required placeholder="请输入公告内容（支持换行）"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 1rem;">
+                    <button type="button" class="btn btn-delete" onclick="closeModal('editAnnouncementModal')">取消</button>
+                    <button type="submit" class="btn btn-approve">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentPage = 1;
+        let currentPageSize = 20;
+        let currentKeyword = '';
+        let currentStatus = '';
+        let totalUsers = 0;
+        let totalPages = 0;
+        
+        // 防重复点击状态管理
+        const operationState = {
+            isProcessing: false,
+            processingIds: new Set(),
+            processingButtons: new Set()
+        };
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+            loadRegistrationStatus();
+            loadStats();
+            loadUsers();
+            
+            // 同步移动端和PC端的注册开关状态
+            document.getElementById('registrationToggle').addEventListener('change', function() {
+                document.getElementById('registrationToggleMobile').checked = this.checked;
+            });
+            
+            document.getElementById('registrationToggleMobile').addEventListener('change', function() {
+                document.getElementById('registrationToggle').checked = this.checked;
+            });
+            
+            // 回车键搜索
+            document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchUsers();
+                }
+            });
+        });
+        
+        // 检查操作是否正在进行
+        function isOperationInProgress(button, userId = null) {
+            if (operationState.isProcessing) return true;
+            if (userId && operationState.processingIds.has(userId)) return true;
+            if (operationState.processingButtons.has(button)) return true;
+            return false;
+        }
+        
+        // 开始操作
+        function startOperation(button, userId = null) {
+            operationState.isProcessing = true;
+            if (userId) operationState.processingIds.add(userId);
+            if (button) operationState.processingButtons.add(button);
+            
+            button.disabled = true;
+            button.classList.add('action-btn-loading');
+        }
+        
+        // 结束操作
+        function endOperation(button, userId = null) {
+            operationState.isProcessing = false;
+            if (userId) operationState.processingIds.delete(userId);
+            if (button) operationState.processingButtons.delete(button);
+            
+            if (button) {
+                button.disabled = false;
+                button.classList.remove('action-btn-loading');
+            }
+        }
+        
+        // 设置按钮加载状态
+        function setButtonLoading(button, isLoading) {
+            if (isLoading) {
+                button.disabled = true;
+                button.classList.add('btn-loading');
+                const originalText = button.textContent;
+                button.setAttribute('data-original-text', originalText);
+                button.textContent = '处理中...';
+            } else {
+                button.disabled = false;
+                button.classList.remove('btn-loading');
+                const originalText = button.getAttribute('data-original-text');
+                if (originalText) {
+                    button.textContent = originalText;
+                }
+            }
+        }
+        
+        function checkLoginStatus() {
+            const token = getAdminToken();
+            const adminUser = localStorage.getItem('admin_user');
+            
+            if (!token || !adminUser) {
+                alert('请先登录');
+                window.location.href = '/login';
+                return;
+            }
+            
+            try {
+                const user = JSON.parse(adminUser);
+                document.getElementById('adminUsername').textContent = user.username;
+                document.getElementById('adminUsernameMobile').textContent = user.username;
+                currentUser = user;
+            } catch (error) {
+                console.error('Failed to parse admin user:', error);
+                window.location.href = '/login';
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+            window.location.href = '/login';
+        }
+        
+        // 加载注册状态
+        async function loadRegistrationStatus() {
+            try {
+                const response = await fetch('/api/admin/registration-status', {
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const toggle = document.getElementById('registrationToggle');
+                    const toggleMobile = document.getElementById('registrationToggleMobile');
+                    const statusText = document.getElementById('registrationStatus');
+                    const statusTextMobile = document.getElementById('registrationStatusMobile');
+                    
+                    toggle.checked = data.enabled;
+                    toggleMobile.checked = data.enabled;
+                    statusText.textContent = data.enabled ? '注册开放' : '注册关闭';
+                    statusTextMobile.textContent = data.enabled ? '注册开放' : '注册关闭';
+                }
+            } catch (error) {
+                console.error('Failed to load registration status:', error);
+            }
+        }
+        
+        // 注册开关事件监听
+        document.getElementById('registrationToggle').addEventListener('change', async function() {
+            const enabled = this.checked;
+            const originalState = !enabled;
+            
+            if (operationState.isProcessing) {
+                this.checked = originalState;
+                return;
+            }
+            
+            const toggle = this;
+            startOperation(toggle);
+            
+            try {
+                const response = await fetch('/api/admin/registration-status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': getAdminToken()
+                    },
+                    body: JSON.stringify({
+                        enabled: enabled
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const statusText = document.getElementById('registrationStatus');
+                    const statusTextMobile = document.getElementById('registrationStatusMobile');
+                    statusText.textContent = enabled ? '注册开放' : '注册关闭';
+                    statusTextMobile.textContent = enabled ? '注册开放' : '注册关闭';
+                    console.log(`注册状态已${enabled ? '开放' : '关闭'}`);
+                } else {
+                    toggle.checked = originalState;
+                    document.getElementById('registrationToggleMobile').checked = originalState;
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Failed to update registration status:', error);
+                toggle.checked = originalState;
+                document.getElementById('registrationToggleMobile').checked = originalState;
+                alert('网络错误，请重试');
+            } finally {
+                endOperation(toggle);
+            }
+        });
+        
+        // 移动端注册开关事件监听
+        document.getElementById('registrationToggleMobile').addEventListener('change', async function() {
+            const enabled = this.checked;
+            const originalState = !enabled;
+            
+            if (operationState.isProcessing) {
+                this.checked = originalState;
+                return;
+            }
+            
+            const toggle = this;
+            startOperation(toggle);
+            
+            try {
+                const response = await fetch('/api/admin/registration-status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': getAdminToken()
+                    },
+                    body: JSON.stringify({
+                        enabled: enabled
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const statusText = document.getElementById('registrationStatus');
+                    const statusTextMobile = document.getElementById('registrationStatusMobile');
+                    statusText.textContent = enabled ? '注册开放' : '注册关闭';
+                    statusTextMobile.textContent = enabled ? '注册开放' : '注册关闭';
+                    console.log(`注册状态已${enabled ? '开放' : '关闭'}`);
+                } else {
+                    toggle.checked = originalState;
+                    document.getElementById('registrationToggle').checked = originalState;
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Failed to update registration status:', error);
+                toggle.checked = originalState;
+                document.getElementById('registrationToggle').checked = originalState;
+                alert('网络错误，请重试');
+            } finally {
+                endOperation(toggle);
+            }
+        });
+        
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats', {
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load stats');
+                }
+                
+                // 桌面端统计卡片
+                const statsHtml = `
+                    <div class="stat-card">
+                        <div class="stat-number">${data.stats.total}</div>
+                        <div class="stat-label">总用户</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.stats.pending}</div>
+                        <div class="stat-label">待审批</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.stats.approved}</div>
+                        <div class="stat-label">已批准</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.stats.expired}</div>
+                        <div class="stat-label">已过期</div>
+                    </div>
+                `;
+                
+                document.getElementById('stats').innerHTML = statsHtml;
+                
+                // 移动端统计卡片
+                const statsGridHtml = `
+                    <div class="stat-card-horizontal">
+                        <div class="stat-number-horizontal">${data.stats.total}</div>
+                        <div class="stat-label-horizontal">总用户</div>
+                    </div>
+                    <div class="stat-card-horizontal">
+                        <div class="stat-number-horizontal">${data.stats.pending}</div>
+                        <div class="stat-label-horizontal">待审批</div>
+                    </div>
+                    <div class="stat-card-horizontal">
+                        <div class="stat-number-horizontal">${data.stats.approved}</div>
+                        <div class="stat-label-horizontal">已批准</div>
+                    </div>
+                    <div class="stat-card-horizontal">
+                        <div class="stat-number-horizontal">${data.stats.expired}</div>
+                        <div class="stat-label-horizontal">已过期</div>
+                    </div>
+                `;
+                
+                document.getElementById('statsGrid').innerHTML = statsGridHtml;
+                
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+                if (error.message.includes('Unauthorized')) {
+                    window.location.href = '/login';
+                }
+            }
+        }
+        
+        // 加载用户列表
+        async function loadUsers(page = 1) {
+            try {
+                document.getElementById('usersTable').classList.add('loading');
+                
+                currentPage = page;
+                
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    page_size: currentPageSize
+                });
+                
+                if (currentKeyword) {
+                    params.append('keyword', currentKeyword);
+                }
+                
+                if (currentStatus) {
+                    params.append('status', currentStatus);
+                }
+                
+                const response = await fetch(`/api/admin/users?${params}`, {
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load users');
+                }
+                
+                let tableHtml = '';
+                if (data.users && data.users.length > 0) {
+                    data.users.forEach(user => {
+                        const statusClass = `status-${user.status}`;
+                        const expiryDate = user.status === 'approved' ? formatDate(user.expiry_date) : '-';
+                        const createdAt = formatDate(user.created_at);
+                        
+                        tableHtml += `
+                            <tr>
+                                <td>${user.id}</td>
+                                <td>${user.username}</td>
+                                <td>${user.email}</td>
+                                <td class="${statusClass}">${getStatusText(user.status)}</td>
+                                <td>${expiryDate}</td>
+                                <td>${createdAt}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <div class="action-main-buttons">
+                                            ${user.status === 'pending' ? `
+                                                <button class="btn btn-approve" onclick="openApprovalModal(${user.id})">审批</button>
+                                            ` : ''}
+                                            ${user.status === 'approved' ? `
+                                                <button class="btn btn-disable" onclick="disableUser(${user.id}, this)">禁用</button>
+                                            ` : ''}
+                                            ${(user.status === 'rejected' || user.status === 'expired') ? `
+                                                <button class="btn btn-enable" onclick="openEnableModal(${user.id})">启用</button>
+                                            ` : ''}
+                                            <button class="btn btn-delete" onclick="deleteUser(${user.id}, this)">删除</button>
+                                        </div>
+                                        <div class="action-log-button">
+                                            <button class="btn btn-log" onclick="viewUserLogs(${user.id}, '${user.username}')">日志</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tableHtml = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: #666;">
+                                暂无用户数据
+                            </td>
+                        </tr>
+                    `;
+                }
+                
+                document.getElementById('usersTable').innerHTML = tableHtml;
+                
+                totalUsers = data.total || 0;
+                totalPages = Math.ceil(totalUsers / currentPageSize);
+                updatePagination();
+                updateTotalInfo();
+                
+            } catch (error) {
+                console.error('Failed to load users:', error);
+                if (error.message.includes('Unauthorized')) {
+                    window.location.href = '/login';
+                } else {
+                    document.getElementById('usersTable').innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: #dc3545;">
+                                加载失败: ${error.message}
+                            </td>
+                        </tr>
+                    `;
+                }
+            } finally {
+                document.getElementById('usersTable').classList.remove('loading');
+            }
+        }
+        
+        // 查看用户操作日志
+        async function viewUserLogs(userId, username) {
+            try {
+                document.getElementById('logsContainer').innerHTML = '<div style="text-align: center; padding: 2rem;">加载中...</div>';
+                
+                const response = await fetch(`/api/admin/user-logs/${userId}`, {
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('获取日志失败: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                document.getElementById('logUserInfo').innerHTML = `
+                    <strong>用户ID:</strong> ${userId} &nbsp; | &nbsp;
+                    <strong>用户名:</strong> ${username}
+                `;
+                
+                let logsHtml = '';
+                if (data.logs && data.logs.length > 0) {
+                    data.logs.forEach(log => {
+                        const actionText = getActionText(log.action);
+                        const actionClass = `action-${log.action.replace('_', '-')}`;
+                        
+                        logsHtml += `
+                            <div class="log-item ${actionClass}">
+                                <div class="log-time">${formatDate(log.created_at)}</div>
+                                <div class="log-action">
+                                    ${actionText} - 操作人: <span class="log-performed-by">${log.performed_by}</span>
+                                </div>
+                                <div class="log-details">${log.details || '无详细信息'}</div>
+                                ${log.ip_address ? `<div class="log-details">IP: ${log.ip_address}</div>` : ''}
+                            </div>
+                        `;
+                    });
+                } else {
+                    logsHtml = `
+                        <div style="text-align: center; padding: 2rem; color: #666;">
+                            暂无操作日志
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('logsContainer').innerHTML = logsHtml;
+                document.getElementById('userLogsModal').style.display = 'flex';
+                
+            } catch (error) {
+                console.error('Failed to load user logs:', error);
+                document.getElementById('logsContainer').innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: #dc3545;">
+                        加载失败: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // 获取操作文本
+        function getActionText(action) {
+            const actionMap = {
+                'register': '用户注册',
+                'approve': '审批通过',
+                'reject': '审批拒绝',
+                'enable': '启用用户',
+                'disable': '禁用用户',
+                'delete': '删除用户',
+                'change_password': '修改密码',
+                'expire': '用户过期'
+            };
+            return actionMap[action] || action;
+        }
+        
+        // 新增：通知公告相关函数 - 修复编辑功能
+        
+        // 打开通知公告管理模态框
+        async function openAnnouncementModal() {
+            await loadAnnouncements();
+            document.getElementById('announcementModal').style.display = 'flex';
+        }
+        
+        // 加载公告列表 - 使用更安全的方式
+        async function loadAnnouncements() {
+            try {
+                const response = await fetch('/api/admin/announcements', {
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('获取公告列表失败');
+                }
+                
+                const data = await response.json();
+                renderAnnouncements(data.announcements);
+                
+            } catch (error) {
+                console.error('Failed to load announcements:', error);
+                document.getElementById('announcementsList').innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: #dc3545;">
+                        加载失败: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // 渲染公告列表 - 使用事件委托解决编辑问题
+        function renderAnnouncements(announcements) {
+            let html = '';
+            
+            if (announcements && announcements.length > 0) {
+                announcements.forEach(announcement => {
+                    const createdDate = formatDate(announcement.created_at);
+                    const updatedDate = formatDate(announcement.updated_at);
+                    
+                    // 对内容进行安全处理，移除可能破坏JavaScript语法的字符
+                    const safeTitle = escapeJsString(announcement.title);
+                    const safeContent = escapeJsString(announcement.content);
+                    
+                    html += `
+                        <div class="announcement-item">
+                            <div class="announcement-title">${announcement.title}</div>
+                            <div class="announcement-content">${announcement.content}</div>
+                            <div class="announcement-meta">
+                                <div class="announcement-meta-left">
+                                    <div>创建: ${createdDate}</div>
+                                    ${announcement.updated_at ? `<div>更新: ${updatedDate}</div>` : ''}
+                                    <div>创建人: ${announcement.created_by}</div>
+                                </div>
+                                <div class="announcement-actions">
+                                    <button class="btn btn-approve" onclick="editAnnouncement('${announcement.id}', '${safeTitle}', '${safeContent}')">编辑</button>
+                                    <button class="btn btn-delete" onclick="deleteAnnouncement('${announcement.id}')">删除</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html = `
+                    <div style="text-align: center; padding: 2rem; color: #666;">
+                        暂无通知公告
+                    </div>
+                `;
+            }
+            
+            document.getElementById('announcementsList').innerHTML = html;
+        }
+        
+        // 转义JavaScript字符串中的特殊字符
+        function escapeJsString(str) {
+            if (!str) return '';
+            return str
+                .replace(/\\/g, '\\\\')  // 转义反斜杠
+                .replace(/'/g, "\\'")    // 转义单引号
+                .replace(/"/g, '\\"')    // 转义双引号
+                .replace(/\n/g, '\\n')   // 转义换行符
+                .replace(/\r/g, '\\r')   // 转义回车符
+                .replace(/\t/g, '\\t');  // 转义制表符
+        }
+
+         // 新增：解码转义的JavaScript字符串
+        function unescapeJsString(str) {
+            if (!str) return '';
+            return str
+                .replace(/\\\\/g, '\\')  // 解码反斜杠
+                .replace(/\\'/g, "'")    // 解码单引号
+                .replace(/\\"/g, '"')    // 解码双引号
+                .replace(/\\n/g, '\n')   // 解码换行符
+                .replace(/\\r/g, '\r')   // 解码回车符
+                .replace(/\\t/g, '\t');  // 解码制表符
+        }       
+        // 打开创建公告模态框
+        function openCreateAnnouncementModal() {
+            document.getElementById('editAnnouncementTitle').textContent = '新建公告';
+            document.getElementById('editAnnouncementId').value = '';
+            document.getElementById('announcementTitle').value = '';
+            document.getElementById('announcementContent').value = '';
+            document.getElementById('editAnnouncementModal').style.display = 'flex';
+        }
+        
+        // 编辑公告 - 修复后的版本
+        function editAnnouncement(id, title, content) {
+            console.log('Editing announcement:', { id, title, content });
+            
+            // 解码转义的字符串
+            const decodedTitle = unescapeJsString(title);
+            const decodedContent = unescapeJsString(content);
+            
+            document.getElementById('editAnnouncementTitle').textContent = '编辑公告';
+            document.getElementById('editAnnouncementId').value = id;
+            document.getElementById('announcementTitle').value = decodedTitle;
+            document.getElementById('announcementContent').value = decodedContent;
+            document.getElementById('editAnnouncementModal').style.display = 'flex';
+        }
+        
+        // 删除公告
+        let isDeleting = false;
+
+
+        async function deleteAnnouncement(id) {
+            if (isDeleting) return;
+            
+            if (!confirm('确定要删除这个公告吗？此操作不可恢复！')) {
+                return;
+            }
+            
+            isDeleting = true;
+            
+            try {
+                const response = await fetch(`/api/admin/announcements/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadAnnouncements();
+                    // 移除成功确认弹窗，静默删除
+                    console.log('公告删除成功');
+                } else {
+                    const result = await response.json();
+                    alert('删除失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Delete announcement failed:', error);
+                alert('删除失败！');
+            } finally {
+                isDeleting = false;
+            }
+        }
+        
+        // 保存公告表单提交 - 修复ID处理
+        document.getElementById('editAnnouncementForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (isOperationInProgress(submitBtn)) return;
+            
+            setButtonLoading(submitBtn, true);
+            
+            const id = document.getElementById('editAnnouncementId').value;
+            const title = document.getElementById('announcementTitle').value.trim();
+            const content = document.getElementById('announcementContent').value.trim();
+            
+            if (!title || !content) {
+                alert('标题和内容不能为空');
+                setButtonLoading(submitBtn, false);
+                return;
+            }
+            
+            try {
+                const url = id ? `/api/admin/announcements/${id}` : '/api/admin/announcements';
+                const method = id ? 'PUT' : 'POST';
+                
+                console.log('Saving announcement:', { id, title, content, url, method });
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': getAdminToken()
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        content: content
+                    })
+                });
+                
+                if (response.ok) {
+                    closeModal('editAnnouncementModal');
+                    await loadAnnouncements();
+                    // 移除成功确认弹窗，静默操作
+                    console.log(id ? '公告更新成功' : '公告创建成功');
+                } else {
+                    const result = await response.json();
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Save announcement failed:', error);
+                alert('操作失败！');
+            } finally {
+                setButtonLoading(submitBtn, false);
+            }
+        });
+        
+        // 搜索用户
+        async function searchUsers() {
+            const searchBtn = document.querySelector('.search-btn');
+            if (isOperationInProgress(searchBtn)) return;
+            
+            startOperation(searchBtn);
+            
+            currentKeyword = document.getElementById('searchKeyword').value.trim();
+            currentStatus = document.getElementById('statusFilter').value;
+            currentPage = 1;
+            
+            try {
+                await loadUsers(currentPage);
+            } finally {
+                endOperation(searchBtn);
+            }
+        }
+        
+        // 重置搜索
+        async function resetSearch() {
+            const resetBtn = document.querySelector('.reset-btn');
+            if (isOperationInProgress(resetBtn)) return;
+            
+            startOperation(resetBtn);
+            
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('statusFilter').value = '';
+            currentKeyword = '';
+            currentStatus = '';
+            currentPage = 1;
+            
+            try {
+                await loadUsers(currentPage);
+            } finally {
+                endOperation(resetBtn);
+            }
+        }
+        
+        // 更改每页显示数量
+        async function changePageSize() {
+            if (operationState.isProcessing) return;
+            
+            operationState.isProcessing = true;
+            
+            currentPageSize = parseInt(document.getElementById('pageSize').value);
+            currentPage = 1;
+            
+            try {
+                await loadUsers(currentPage);
+            } finally {
+                operationState.isProcessing = false;
+            }
+        }
+        
+        // 更新总数信息
+        function updateTotalInfo() {
+            const start = (currentPage - 1) * currentPageSize + 1;
+            const end = Math.min(currentPage * currentPageSize, totalUsers);
+            document.getElementById('totalInfo').textContent = 
+                `共 ${totalUsers} 条记录，显示 ${start}-${end}`;
+        }
+        
+        // 更新分页控件
+        function updatePagination() {
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+            const pagesContainer = document.getElementById('paginationPages');
+            
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+            
+            let pagesHtml = '';
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            if (startPage > 1) {
+                pagesHtml += `<button class="pagination-btn" onclick="loadUsers(1)">1</button>`;
+                if (startPage > 2) {
+                    pagesHtml += `<span style="padding: 0.5rem;">...</span>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const activeClass = i === currentPage ? 'active' : '';
+                pagesHtml += `<button class="pagination-btn ${activeClass}" onclick="loadUsers(${i})">${i}</button>`;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    pagesHtml += `<span style="padding: 0.5rem;">...</span>`;
+                }
+                pagesHtml += `<button class="pagination-btn" onclick="loadUsers(${totalPages})">${totalPages}</button>`;
+            }
+            
+            pagesContainer.innerHTML = pagesHtml;
+        }
+        
+        // 上一页
+        function previousPage() {
+            if (currentPage > 1) {
+                loadUsers(currentPage - 1);
+            }
+        }
+        
+        // 下一页
+        function nextPage() {
+            if (currentPage < totalPages) {
+                loadUsers(currentPage + 1);
+            }
+        }
+        
+        // 改进的日期格式化函数
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            
+            try {
+                if (dateString === null || dateString === undefined) {
+                    return '-';
+                }
+                
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) {
+                    return '-';
+                }
+                
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                
+                return `${year}-${month}-${day} ${hours}:${minutes}`;
+            } catch (error) {
+                console.error('Date format error:', error, 'for date:', dateString);
+                return '-';
+            }
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待审批',
+                'approved': '已批准',
+                'rejected': '已拒绝',
+                'expired': '已过期'
+            };
+            return statusMap[status] || status;
+        }
+        
+        function openApprovalModal(userId) {
+            document.getElementById('approvalUserId').value = userId;
+            document.getElementById('approvalModal').style.display = 'flex';
+        }
+        
+        function openEnableModal(userId) {
+            document.getElementById('enableUserId').value = userId;
+            document.getElementById('enableUserModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // 审批表单提交
+        document.getElementById('approvalForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (isOperationInProgress(submitBtn)) return;
+            
+            setButtonLoading(submitBtn, true);
+            
+            const userId = document.getElementById('approvalUserId').value;
+            const action = document.getElementById('approvalAction').value;
+            const expiryDays = document.getElementById('expiryDays').value;
+            const reason = document.getElementById('approvalReason').value;
+            
+            try {
+                const response = await fetch('/api/users/approve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': getAdminToken()
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        action: action,
+                        expiry_days: parseInt(expiryDays),
+                        reason: reason
+                    })
+                });
+                
+                if (response.ok) {
+                    closeModal('approvalModal');
+                    await loadUsers(currentPage);
+                    await loadStats();
+                    console.log('用户审批操作成功');
+                } else {
+                    const result = await response.json();
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Approval failed:', error);
+                alert('操作失败！');
+            } finally {
+                setButtonLoading(submitBtn, false);
+            }
+        });
+        
+        // 启用用户表单提交
+        document.getElementById('enableUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (isOperationInProgress(submitBtn)) return;
+            
+            setButtonLoading(submitBtn, true);
+            
+            const userId = document.getElementById('enableUserId').value;
+            const expiryDays = document.getElementById('enableExpiryDays').value;
+            const reason = document.getElementById('enableReason').value;
+            
+            try {
+                const response = await fetch('/api/admin/users/enable', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': getAdminToken()
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        expiry_days: parseInt(expiryDays),
+                        reason: reason
+                    })
+                });
+                
+                if (response.ok) {
+                    closeModal('enableUserModal');
+                    await loadUsers(currentPage);
+                    await loadStats();
+                    console.log('用户启用成功');
+                } else {
+                    const result = await response.json();
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Enable user failed:', error);
+                alert('操作失败！');
+            } finally {
+                setButtonLoading(submitBtn, false);
+            }
+        });
+        
+        // 禁用用户
+        async function disableUser(userId, button) {
+            if (!confirm('确定要禁用这个用户吗？')) return;
+            
+            if (isOperationInProgress(button, userId)) return;
+            
+            startOperation(button, userId);
+            
+            try {
+                const response = await fetch(`/api/admin/users/${userId}/disable`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadUsers(currentPage);
+                    await loadStats();
+                    console.log('用户禁用成功');
+                } else {
+                    const result = await response.json();
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Disable user failed:', error);
+                alert('操作失败！');
+            } finally {
+                endOperation(button, userId);
+            }
+        }
+        
+        // 删除用户
+        async function deleteUser(userId, button) {
+            if (!confirm('确定要删除这个用户吗？此操作不可恢复！')) return;
+            
+            if (isOperationInProgress(button, userId)) return;
+            
+            startOperation(button, userId);
+            
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': getAdminToken()
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadUsers(currentPage);
+                    await loadStats();
+                    console.log('用户删除成功');
+                } else {
+                    const result = await response.json();
+                    alert('操作失败：' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Delete user failed:', error);
+                alert('操作失败！');
+            } finally {
+                endOperation(button, userId);
+            }
+        }
+        
+        function getAdminToken() {
+            return localStorage.getItem('admin_token');
+        }
+        
+        // 每30秒刷新一次数据
+        setInterval(() => {
+            if (!operationState.isProcessing) {
+                loadStats();
+                loadUsers(currentPage);
+            }
+        }, 30000);
+    </script>
+
+    <div class="footer">
+        Powered by <a href="https://github.com/hostemail/EmbyManager" target="_blank">EmbyManager</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册暂未开放 - {{.ServerName}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        
+        .closed-container {
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .closed-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #ff6b6b;
+        }
+        
+        .title {
+            color: #333;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+        
+        .description {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+        
+        .contact-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .contact-title {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .contact-details {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+        
+        .links {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e1e5e9;
+        }
+        
+        .links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.3s ease;
+        }
+        
+        .links a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 1rem 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                max-width: 380px;
+                min-height: 480px;
+                margin-bottom: 15px;
+            }
+            
+            .footer {
+                max-width: 380px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+                padding-top: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                margin: 0 0 15px 0;
+                border-radius: 10px;
+                max-width: 100%;
+                min-height: 460px;
+            }
+            
+            .icon {
+                font-size: 40px;
+                margin-bottom: 12px;
+            }
+            
+            .title {
+                font-size: 22px;
+            }
+            
+            .subtitle {
+                font-size: 15px;
+            }
+            
+            .description {
+                font-size: 13px;
+            }
+            
+            .contact-info {
+                padding: 14px;
+                margin: 16px 0;
+            }
+            
+            .footer {
+                padding: 0.5rem 0;
+                font-size: 12px;
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .container {
+                padding: 18px;
+                min-height: 440px;
+                margin-bottom: 10px;
+            }
+            
+            .icon {
+                font-size: 36px;
+            }
+            
+            .title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 注册关闭提示页面 -->
+    <div class="container closed-container">
+        <div class="closed-content">
+            <div class="icon">🚫</div>
+            <h1 class="title">注册暂未开放</h1>
+            <p class="subtitle">系统当前暂不开放注册</p>
+            <p class="description" id="serviceDescription">{{.ServerName}}，在线4K、杜比全景声，限爱好者加入。</p>
+            
+            <div class="contact-info">
+                <div class="contact-title" id="announcementTitle">系统公告</div>
+                <div class="contact-details" id="announcementContent">
+                    加载中...
+                </div>
+            </div>
+        </div>
+        
+        <div class="links">
+            <a href="/user-login">已有账号？前往登录</a>
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <div class="footer">
+        Powered by <a href="https://github.com/hostemail/EmbyManager" target="_blank">EmbyManager</a>
+    </div>
+
+    <script>
+        // 页面加载时获取配置和公告信息
+        document.addEventListener('DOMContentLoaded', async function() {
+            await Promise.all([
+                loadAppConfig(),
+                loadAnnouncement()
+            ]);
+        });
+
+        // 加载应用配置
+        async function loadAppConfig() {
+            try {
+                const response = await fetch('/api/users/app-config');
+                if (response.ok) {
+                    const data = await response.json();
+                    document.title = `注册暂未开放 - ${data.server_name}`;
+                    document.getElementById('serviceDescription').textContent = 
+                        `${data.server_name}，在线4K、杜比全景声，限爱好者加入。`;
+                }
+            } catch (error) {
+                console.error('Failed to load app config:', error);
+            }
+        }
+
+        // 加载通知公告
+        async function loadAnnouncement() {
+            try {
+                const response = await fetch('/api/users/announcement');
+                if (response.ok) {
+                    const data = await response.json();
+                    // 更新通知公告内容
+                    document.getElementById('announcementTitle').textContent = data.title;
+                    document.getElementById('announcementContent').textContent = data.content;
+                }
+            } catch (error) {
+                console.error('Failed to load announcement:', error);
+                // 如果加载失败，使用默认内容
+                document.getElementById('announcementTitle').textContent = '系统公告';
+                document.getElementById('announcementContent').textContent = '如需注册账号请联系系统管理员(WX:191494)获取更多信息或等待注册功能重新开放。';
+            }
+        }
+    </script>
+</body>
+</html>
